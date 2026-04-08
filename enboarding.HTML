@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>White Glove Protocol — Client Onboarding System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        /* ============================
+           CSS RESET & VARIABLES
+        ============================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #111118;
+            --bg-card: #16161f;
+            --bg-card-hover: #1c1c28;
+            --border: rgba(255, 255, 255, 0.06);
+            --border-accent: rgba(168, 131, 255, 0.2);
+            --text-primary: #f0eef6;
+            --text-secondary: #9894a8;
+            --text-muted: #5c586e;
+            --accent: #a883ff;
+            --accent-secondary: #6c5ce7;
+            --accent-glow: rgba(168, 131, 255, 0.15);
+            --gold: #f5c542;
+            --gold-glow: rgba(245, 197, 66, 0.15);
+            --green: #00d68f;
+            --green-glow: rgba(0, 214, 143, 0.15);
+            --blue: #4da6ff;
+            --blue-glow: rgba(77, 166, 255, 0.15);
+            --red: #ff6b6b;
+            --red-glow: rgba(255, 107, 107, 0.15);
+            --orange: #ffa94d;
+            --orange-glow: rgba(255, 169, 77, 0.15);
+            --pink: #f368e0;
+            --pink-glow: rgba(243, 104, 224, 0.15);
+            --gradient-hero: linear-gradient(135deg, #a883ff 0%, #6c5ce7 50%, #4da6ff 100%);
+            --gradient-gold: linear-gradient(135deg, #f5c542, #ff9a3c);
+            --gradient-green: linear-gradient(135deg, #00d68f, #00b894);
+            --gradient-blue: linear-gradient(135deg, #4da6ff, #6c5ce7);
+            --gradient-red: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            --gradient-orange: linear-gradient(135deg, #ffa94d, #f5c542);
+            --gradient-pink: linear-gradient(135deg, #f368e0, #a883ff);
+            --shadow-lg: 0 25px 60px rgba(0, 0, 0, 0.5);
+            --shadow-glow: 0 0 60px rgba(168, 131, 255, 0.1);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-xs: 6px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* ============================
+           NAVIGATION
+        ============================ */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 0 40px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .nav.scrolled {
+            background: rgba(10, 10, 15, 0.95);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .nav-logo-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--gradient-hero);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 800;
+            color: white;
+        }
+
+        .nav-logo-text {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+        }
+
+        .nav-logo-text span {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--text-primary);
+            background: rgba(168, 131, 255, 0.08);
+        }
+
+        .nav-links a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 1px;
+        }
+
+        .nav-cta {
+            padding: 8px 20px !important;
+            background: var(--gradient-hero) !important;
+            color: white !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+            font-size: 13px !important;
+        }
+
+        /* ============================
+           MOBILE NAV
+        ============================ */
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 8px;
+            z-index: 1001;
+        }
+
+        .nav-toggle span {
+            width: 22px;
+            height: 2px;
+            background: var(--text-primary);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 1050px) {
+            .nav { padding: 0 20px; }
+            .nav-toggle { display: flex; }
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                background: var(--bg-secondary);
+                flex-direction: column;
+                padding: 90px 30px 30px;
+                gap: 4px;
+                transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                border-left: 1px solid var(--border);
+            }
+            .nav-links.open { right: 0; }
+            .nav-links a { width: 100%; padding: 12px 16px; font-size: 15px; }
+        }
+
+        /* ============================
+           HERO SECTION
+        ============================ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 40px 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 30% 20%, rgba(168, 131, 255, 0.08) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 60%, rgba(77, 166, 255, 0.05) 0%, transparent 50%),
+                        radial-gradient(ellipse at 50% 80%, rgba(108, 92, 231, 0.06) 0%, transparent 40%);
+            animation: heroGlow 12s ease-in-out infinite alternate;
+        }
+
+        @keyframes heroGlow {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-5%, -3%) scale(1.05); }
+        }
+
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(168, 131, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(168, 131, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: rgba(168, 131, 255, 0.08);
+            border: 1px solid rgba(168, 131, 255, 0.15);
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 32px;
+            animation: fadeInUp 0.8s ease both;
+        }
+
+        .hero-badge-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 6vw, 78px);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -2.5px;
+            margin-bottom: 12px;
+            animation: fadeInUp 0.8s ease 0.1s both;
+        }
+
+        .hero h1 .gradient-text {
+            background: var(--gradient-hero);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(22px, 3vw, 36px);
+            font-weight: 700;
+            font-style: italic;
+            color: var(--gold);
+            margin-bottom: 24px;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .hero-desc {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 48px;
+            line-height: 1.8;
+            animation: fadeInUp 0.8s ease 0.3s both;
+        }
+
+        .hero-stats {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 48px;
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+
+        .hero-stat {
+            text-align: center;
+        }
+
+        .hero-stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: var(--gradient-hero);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .hero-stat-divider {
+            width: 1px;
+            height: 40px;
+            background: var(--border);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-scroll {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            animation: fadeInUp 0.8s ease 0.6s both;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .hero-scroll-line {
+            width: 1px;
+            height: 50px;
+            background: linear-gradient(to bottom, var(--accent), transparent);
+            animation: scrollLine 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollLine {
+            0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+            50% { opacity: 1; transform: scaleY(1); }
+        }
+
+        /* ============================
+           SECTIONS COMMON
+        ============================ */
+        .section {
+            padding: 120px 40px;
+            position: relative;
+        }
+
+        .section-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 16px;
+        }
+
+        .section-label-line {
+            width: 30px;
+            height: 1px;
+        }
+
+        .section-title {
+            font-size: clamp(32px, 4vw, 52px);
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .section-subtitle {
+            font-size: 17px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            line-height: 1.8;
+            margin-bottom: 64px;
+        }
+
+        /* ============================
+           OVERVIEW / PROCESS FLOW
+        ============================ */
+        .overview {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .process-flow {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 2px;
+            background: var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-top: 48px;
+        }
+
+        .process-step {
+            background: var(--bg-card);
+            padding: 40px 24px;
+            text-align: center;
+            position: relative;
+            transition: all 0.4s ease;
+            cursor: default;
+        }
+
+        .process-step:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-4px);
+            z-index: 2;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .process-step-number {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 800;
+            margin: 0 auto 20px;
+            color: white;
+            position: relative;
+        }
+
+        .process-step:nth-child(1) .process-step-number { background: var(--gradient-gold); box-shadow: 0 8px 30px var(--gold-glow); }
+        .process-step:nth-child(2) .process-step-number { background: var(--gradient-blue); box-shadow: 0 8px 30px var(--blue-glow); }
+        .process-step:nth-child(3) .process-step-number { background: var(--gradient-green); box-shadow: 0 8px 30px var(--green-glow); }
+        .process-step:nth-child(4) .process-step-number { background: var(--gradient-orange); box-shadow: 0 8px 30px var(--orange-glow); }
+        .process-step:nth-child(5) .process-step-number { background: var(--gradient-pink); box-shadow: 0 8px 30px var(--pink-glow); }
+
+        .process-step-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.3px;
+        }
+
+        .process-step-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .process-step-arrow {
+            position: absolute;
+            right: -14px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 3;
+            width: 26px;
+            height: 26px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        @media (max-width: 1050px) {
+            .process-flow { grid-template-columns: repeat(3, 1fr); }
+            .process-step-arrow { display: none; }
+        }
+        @media (max-width: 600px) {
+            .process-flow { grid-template-columns: 1fr; }
+        }
+
+        /* ============================
+           STEP DETAIL SECTIONS
+        ============================ */
+        .step-section {
+            padding: 120px 40px;
+            position: relative;
+        }
+
+        .step-section:nth-child(even) {
+            background: var(--bg-secondary);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 24px;
+            margin-bottom: 56px;
+        }
+
+        .step-icon {
+            flex-shrink: 0;
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            font-weight: 800;
+            position: relative;
+        }
+
+        .step-icon::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .step-header-text .step-tag {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            margin-bottom: 8px;
+        }
+
+        .step-header-text h2 {
+            font-size: clamp(28px, 3.5vw, 44px);
+            font-weight: 800;
+            letter-spacing: -1.2px;
+            line-height: 1.1;
+            margin-bottom: 12px;
+        }
+
+        .step-header-text p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            line-height: 1.8;
+        }
+
+        /* ============================
+           EMAIL PREVIEW CARD
+        ============================ */
+        .email-preview {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            max-width: 720px;
+        }
+
+        .email-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 24px;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .email-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .email-dot.r { background: #ff5f57; }
+        .email-dot.y { background: #febc2e; }
+        .email-dot.g { background: #28c840; }
+
+        .email-toolbar-title {
+            margin-left: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .email-header {
+            padding: 28px 32px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .email-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .email-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--gradient-hero);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            color: white;
+        }
+
+        .email-from {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .email-from span {
+            color: var(--text-muted);
+            font-weight: 400;
+            font-size: 12px;
+        }
+
+        .email-subject {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .email-body {
+            padding: 28px 32px 36px;
+        }
+
+        .email-body p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.9;
+            margin-bottom: 16px;
+        }
+
+        .email-body .greeting {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .email-cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 32px;
+            background: var(--gradient-hero);
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 10px;
+            text-decoration: none;
+            margin: 12px 0 20px;
+            box-shadow: 0 8px 30px var(--accent-glow);
+            transition: all 0.3s ease;
+        }
+
+        .email-cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(168, 131, 255, 0.3);
+        }
+
+        .email-signature {
+            margin-top: 8px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .email-signature strong {
+            color: var(--text-primary);
+        }
+
+        /* ============================
+           INTAKE FORM SECTION
+        ============================ */
+        .intake-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .intake-grid { grid-template-columns: 1fr; }
+        }
+
+        .intake-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 36px 28px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .intake-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: 3px 3px 0 0;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .intake-card:hover::before { opacity: 1; }
+        .intake-card:hover { border-color: transparent; transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+
+        .intake-card:nth-child(1)::before { background: var(--gradient-gold); }
+        .intake-card:nth-child(2)::before { background: var(--gradient-blue); }
+        .intake-card:nth-child(3)::before { background: var(--gradient-green); }
+
+        .intake-card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .intake-card:nth-child(1) .intake-card-icon { background: var(--gold-glow); color: var(--gold); }
+        .intake-card:nth-child(2) .intake-card-icon { background: var(--blue-glow); color: var(--blue); }
+        .intake-card:nth-child(3) .intake-card-icon { background: var(--green-glow); color: var(--green); }
+
+        .intake-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.3px;
+        }
+
+        .intake-card .card-subtitle {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .intake-card:nth-child(1) .card-subtitle { color: var(--gold); }
+        .intake-card:nth-child(2) .card-subtitle { color: var(--blue); }
+        .intake-card:nth-child(3) .card-subtitle { color: var(--green); }
+
+        .intake-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .intake-item:last-child {
+            border-bottom: none;
+        }
+
+        .intake-item-check {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            margin-top: 2px;
+        }
+
+        .intake-card:nth-child(1) .intake-item-check { background: var(--gold-glow); color: var(--gold); }
+        .intake-card:nth-child(2) .intake-item-check { background: var(--blue-glow); color: var(--blue); }
+        .intake-card:nth-child(3) .intake-item-check { background: var(--green-glow); color: var(--green); }
+
+        .intake-item p {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .intake-item p strong {
+            color: var(--text-primary);
+        }
+
+        /* ============================
+           INTERNAL SETUP (FOLDER TREE)
+        ============================ */
+        .internal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        @media (max-width: 900px) {
+            .internal-grid { grid-template-columns: 1fr; }
+        }
+
+        .internal-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 36px;
+            transition: all 0.4s ease;
+        }
+
+        .internal-card:hover {
+            border-color: var(--border-accent);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .internal-card-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .internal-card-header-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .internal-card:nth-child(1) .internal-card-header-icon { background: var(--accent-glow); color: var(--accent); }
+        .internal-card:nth-child(2) .internal-card-header-icon { background: var(--blue-glow); color: var(--blue); }
+        .internal-card:nth-child(3) .internal-card-header-icon { background: var(--green-glow); color: var(--green); }
+
+        .internal-card-header h3 {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .internal-card-header h3 span {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 2px;
+        }
+
+        .folder-tree {
+            padding: 0;
+            list-style: none;
+        }
+
+        .folder-tree li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            transition: background 0.2s ease;
+        }
+
+        .folder-tree li:hover {
+            background: rgba(168, 131, 255, 0.05);
+        }
+
+        .folder-tree li .folder-icon {
+            font-size: 16px;
+        }
+
+        .task-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .task-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .task-list li:last-child { border-bottom: none; }
+
+        .task-list li .task-num {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: var(--accent-glow);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 1px;
+        }
+
+        /* ============================
+           KICKOFF CALL SECTION
+        ============================ */
+        .kickoff-timeline {
+            position: relative;
+            max-width: 700px;
+        }
+
+        .kickoff-timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 31px;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--accent), var(--green));
+            border-radius: 2px;
+        }
+
+        .kickoff-item {
+            display: flex;
+            gap: 28px;
+            padding: 0 0 40px;
+            position: relative;
+        }
+
+        .kickoff-item:last-child { padding-bottom: 0; }
+
+        .kickoff-dot {
+            flex-shrink: 0;
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            z-index: 2;
+            border: 3px solid var(--bg-primary);
+        }
+
+        .kickoff-item:nth-child(1) .kickoff-dot { background: var(--gradient-gold); box-shadow: 0 8px 25px var(--gold-glow); }
+        .kickoff-item:nth-child(2) .kickoff-dot { background: var(--gradient-blue); box-shadow: 0 8px 25px var(--blue-glow); }
+        .kickoff-item:nth-child(3) .kickoff-dot { background: var(--gradient-red); box-shadow: 0 8px 25px var(--red-glow); }
+        .kickoff-item:nth-child(4) .kickoff-dot { background: var(--gradient-green); box-shadow: 0 8px 25px var(--green-glow); }
+
+        .kickoff-content {
+            flex: 1;
+            padding-top: 8px;
+        }
+
+        .kickoff-content h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.3px;
+        }
+
+        .kickoff-content p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .kickoff-content .example-quote {
+            margin-top: 12px;
+            padding: 16px 20px;
+            background: rgba(168, 131, 255, 0.05);
+            border-left: 3px solid var(--accent);
+            border-radius: 0 8px 8px 0;
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            font-style: italic;
+            line-height: 1.7;
+        }
+
+        .kickoff-content .example-quote strong {
+            color: var(--text-primary);
+            font-style: normal;
+        }
+
+        /* ============================
+           30-DAY CALENDAR
+        ============================ */
+        .calendar-wrapper {
+            margin-top: 48px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .calendar-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 600px) {
+            .calendar-grid { grid-template-columns: 1fr; }
+        }
+
+        .calendar-week {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px 24px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .calendar-week:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .calendar-week::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .calendar-week:nth-child(1)::before { background: var(--gradient-gold); }
+        .calendar-week:nth-child(2)::before { background: var(--gradient-blue); }
+        .calendar-week:nth-child(3)::before { background: var(--gradient-green); }
+        .calendar-week:nth-child(4)::before { background: var(--gradient-orange); }
+
+        .calendar-week-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .calendar-week:nth-child(1) .calendar-week-label { color: var(--gold); }
+        .calendar-week:nth-child(2) .calendar-week-label { color: var(--blue); }
+        .calendar-week:nth-child(3) .calendar-week-label { color: var(--green); }
+        .calendar-week:nth-child(4) .calendar-week-label { color: var(--orange); }
+
+        .calendar-week h4 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -0.3px;
+        }
+
+        .calendar-task {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .calendar-task-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .calendar-week:nth-child(1) .calendar-task-dot { background: var(--gold); }
+        .calendar-week:nth-child(2) .calendar-task-dot { background: var(--blue); }
+        .calendar-week:nth-child(3) .calendar-task-dot { background: var(--green); }
+        .calendar-week:nth-child(4) .calendar-task-dot { background: var(--orange); }
+
+        /* ============================
+           BOUNDARIES / RULES
+        ============================ */
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 48px;
+        }
+
+        @media (max-width: 900px) { .rules-grid { grid-template-columns: 1fr; } }
+
+        .rule-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            text-align: center;
+            transition: all 0.4s ease;
+        }
+
+        .rule-card:hover {
+            border-color: var(--border-accent);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .rule-icon {
+            font-size: 36px;
+            margin-bottom: 16px;
+        }
+
+        .rule-card h4 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .rule-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        /* ============================
+           PHASE 5: QUICK WIN
+        ============================ */
+        .quick-win-section {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-win-section::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(243, 104, 224, 0.06) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .quick-win-section::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            left: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(168, 131, 255, 0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .quick-win-hero-card {
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(135deg, rgba(243, 104, 224, 0.06), rgba(168, 131, 255, 0.06));
+            border: 1px solid rgba(243, 104, 224, 0.15);
+            border-radius: 24px;
+            padding: 56px;
+            margin-bottom: 56px;
+            overflow: hidden;
+        }
+
+        .quick-win-hero-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-pink);
+        }
+
+        .quick-win-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(243, 104, 224, 0.1);
+            border: 1px solid rgba(243, 104, 224, 0.2);
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--pink);
+            margin-bottom: 24px;
+        }
+
+        .quick-win-badge-icon {
+            font-size: 14px;
+        }
+
+        .quick-win-hero-card h3 {
+            font-size: clamp(24px, 3vw, 36px);
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.15;
+            margin-bottom: 16px;
+        }
+
+        .quick-win-hero-card h3 .pink-text {
+            background: var(--gradient-pink);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .quick-win-hero-card > p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            max-width: 650px;
+            line-height: 1.85;
+        }
+
+        .quick-win-timer {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 28px;
+            padding: 14px 24px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .quick-win-timer-icon {
+            font-size: 28px;
+        }
+
+        .quick-win-timer-text {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .quick-win-timer-text strong {
+            display: block;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--pink);
+        }
+
+        /* Quick Win — Examples Grid */
+        .qw-examples-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 56px;
+            position: relative;
+            z-index: 2;
+        }
+
+        @media (max-width: 768px) {
+            .qw-examples-grid { grid-template-columns: 1fr; }
+            .quick-win-hero-card { padding: 32px 24px; }
+        }
+
+        .qw-example-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 36px 28px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .qw-example-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(243, 104, 224, 0.2);
+            box-shadow: 0 25px 60px rgba(243, 104, 224, 0.08);
+        }
+
+        .qw-example-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin-bottom: 20px;
+        }
+
+        .qw-example-card:nth-child(1) .qw-example-icon { background: var(--pink-glow); }
+        .qw-example-card:nth-child(2) .qw-example-icon { background: var(--gold-glow); }
+
+        .qw-example-card h4 {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            margin-bottom: 8px;
+        }
+
+        .qw-example-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .qw-example-tag {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 5px 14px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .qw-example-card:nth-child(1) .qw-example-tag { background: var(--pink-glow); color: var(--pink); }
+        .qw-example-card:nth-child(2) .qw-example-tag { background: var(--gold-glow); color: var(--gold); }
+
+        /* Quick Win — Psychology Box */
+        .psychology-box {
+            position: relative;
+            z-index: 2;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .psychology-box-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 28px 36px;
+            background: linear-gradient(135deg, rgba(243, 104, 224, 0.08), rgba(168, 131, 255, 0.08));
+            border-bottom: 1px solid var(--border);
+        }
+
+        .psychology-box-header-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: var(--gradient-pink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 8px 25px var(--pink-glow);
+        }
+
+        .psychology-box-header h4 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .psychology-box-header h4 span {
+            display: block;
+            font-size: 11px;
+            color: var(--pink);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 2px;
+        }
+
+        .psychology-box-body {
+            padding: 36px;
+        }
+
+        .psychology-flow {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .psychology-step {
+            text-align: center;
+            padding: 20px 24px;
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .psychology-step-num {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 800;
+            margin: 0 auto 12px;
+            color: white;
+        }
+
+        .psychology-step:nth-child(1) .psychology-step-num { background: var(--gradient-red); }
+        .psychology-step:nth-child(3) .psychology-step-num { background: var(--gradient-pink); }
+        .psychology-step:nth-child(5) .psychology-step-num { background: var(--gradient-green); }
+
+        .psychology-step h5 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .psychology-step:nth-child(1) h5 { color: var(--red); }
+        .psychology-step:nth-child(3) h5 { color: var(--pink); }
+        .psychology-step:nth-child(5) h5 { color: var(--green); }
+
+        .psychology-step p {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .psychology-arrow {
+            font-size: 20px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 600px) {
+            .psychology-flow { flex-direction: column; gap: 8px; }
+            .psychology-arrow { transform: rotate(90deg); }
+        }
+
+        /* ============================
+           CTA / FOOTER
+        ============================ */
+        .cta-section {
+            padding: 120px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at center, rgba(168, 131, 255, 0.08), transparent 70%);
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .cta-content h2 {
+            font-size: clamp(32px, 4vw, 52px);
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            margin-bottom: 16px;
+        }
+
+        .cta-content p {
+            font-size: 17px;
+            color: var(--text-secondary);
+            max-width: 550px;
+            margin: 0 auto 40px;
+            line-height: 1.8;
+        }
+
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 40px;
+            background: var(--gradient-hero);
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 12px 40px rgba(168, 131, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 16px 50px rgba(168, 131, 255, 0.4);
+        }
+
+        .footer {
+            padding: 40px;
+            text-align: center;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .footer p strong {
+            color: var(--accent);
+        }
+
+        /* ============================
+           ANIMATIONS (Intersection Observer)
+        ============================ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* ============================
+           RESPONSIVE
+        ============================ */
+        @media (max-width: 768px) {
+            .section, .step-section, .cta-section { padding: 80px 20px; }
+            .hero { padding: 100px 20px 60px; }
+            .hero-stats { gap: 24px; flex-wrap: wrap; }
+            .hero-stat-value { font-size: 24px; }
+            .step-header { flex-direction: column; }
+            .email-header, .email-body { padding: 20px; }
+            .internal-grid { grid-template-columns: 1fr; }
+            .kickoff-item { gap: 16px; }
+            .kickoff-dot { width: 48px; height: 48px; font-size: 18px; border-radius: 14px; }
+            .kickoff-timeline::before { left: 23px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========================
+         NAVIGATION
+    ========================= -->
+    <nav class="nav" id="nav">
+        <a href="#" class="nav-logo">
+            <div class="nav-logo-icon">S</div>
+            <div class="nav-logo-text">Simo <span>Agency</span></div>
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#overview" class="active">Overview</a></li>
+            <li><a href="#step1">Welcome</a></li>
+            <li><a href="#step2">Intake</a></li>
+            <li><a href="#step3">Internal</a></li>
+            <li><a href="#step4">Kickoff</a></li>
+            <li><a href="#step5">Quick Win</a></li>
+            <li><a href="#cta" class="nav-cta">Get Started</a></li>
+        </ul>
+        <div class="nav-toggle" id="navToggle" onclick="document.getElementById('navLinks').classList.toggle('open')">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <!-- ========================
+         HERO
+    ========================= -->
+    <section class="hero" id="hero">
+        <div class="hero-grid"></div>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="hero-badge-dot"></span>
+                INTERNAL PLAYBOOK — CONFIDENTIAL
+            </div>
+            <h1>The <span class="gradient-text">White Glove</span><br>Protocol</h1>
+            <div class="hero-subtitle">"The 5-Step Client Onboarding System"</div>
+            <p class="hero-desc">
+                A premium, systematized onboarding experience that turns new clients into long-term partners — from signed contract to campaign launch in under 30 days.
+            </p>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-value">5</div>
+                    <div class="hero-stat-label">Steps</div>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">48h</div>
+                    <div class="hero-stat-label">To Kickoff</div>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">72h</div>
+                    <div class="hero-stat-label">Quick Win</div>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">100%</div>
+                    <div class="hero-stat-label">Trust Locked</div>
+                </div>
+            </div>
+        </div>
+        <a href="#overview" class="hero-scroll">
+            <span>Scroll</span>
+            <div class="hero-scroll-line"></div>
+        </a>
+    </section>
+
+    <!-- ========================
+         OVERVIEW
+    ========================= -->
+    <section class="section overview" id="overview">
+        <div class="section-inner">
+            <div class="section-label reveal" style="color: var(--accent);">
+                <span class="section-label-line" style="background: var(--accent);"></span>
+                SYSTEM OVERVIEW
+            </div>
+            <h2 class="section-title reveal reveal-delay-1">Five steps. Zero chaos.</h2>
+            <p class="section-subtitle reveal reveal-delay-2">
+                Every new client follows the exact same premium onboarding flow. No improvising. No forgotten passwords. No awkward back-and-forth.
+            </p>
+            <div class="process-flow reveal reveal-delay-3">
+                <div class="process-step">
+                    <div class="process-step-number">01</div>
+                    <div class="process-step-title">Welcome Email</div>
+                    <div class="process-step-desc">Automated email sent immediately after contract is signed</div>
+                    <div class="process-step-arrow">→</div>
+                </div>
+                <div class="process-step">
+                    <div class="process-step-number">02</div>
+                    <div class="process-step-title">Client Intake</div>
+                    <div class="process-step-desc">Single form collects brand DNA, assets & technical access</div>
+                    <div class="process-step-arrow">→</div>
+                </div>
+                <div class="process-step">
+                    <div class="process-step-number">03</div>
+                    <div class="process-step-title">Internal Setup</div>
+                    <div class="process-step-desc">Team channels, folder structure & briefing prepared</div>
+                    <div class="process-step-arrow">→</div>
+                </div>
+                <div class="process-step">
+                    <div class="process-step-number">04</div>
+                    <div class="process-step-title">Kickoff Call</div>
+                    <div class="process-step-desc">30-min meeting to present the timeline & set boundaries</div>
+                    <div class="process-step-arrow">→</div>
+                </div>
+                <div class="process-step">
+                    <div class="process-step-number">05</div>
+                    <div class="process-step-title">Quick Win</div>
+                    <div class="process-step-desc">Deliver a high-impact asset within 48-72h to lock trust</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================
+         STEP 1: WELCOME EMAIL
+    ========================= -->
+    <section class="step-section" id="step1">
+        <div class="section-inner">
+            <div class="step-header reveal">
+                <div class="step-icon" style="background: var(--gradient-gold); box-shadow: 0 10px 35px var(--gold-glow);">
+                    01
+                </div>
+                <div class="step-header-text">
+                    <div class="step-tag" style="color: var(--gold);">STEP 1 — AUTOMATED</div>
+                    <h2>The "Welcome &<br>Expectations" Email</h2>
+                    <p>Sent <strong>immediately</strong> after the contract is signed or deposit paid. Sets the professional tone and directs the client to the Intake Portal.</p>
+                </div>
+            </div>
+
+            <div class="email-preview reveal reveal-delay-2">
+                <div class="email-toolbar">
+                    <div class="email-dot r"></div>
+                    <div class="email-dot y"></div>
+                    <div class="email-dot g"></div>
+                    <span class="email-toolbar-title">Email Preview — Automated Trigger</span>
+                </div>
+                <div class="email-header">
+                    <div class="email-meta">
+                        <div class="email-avatar">S</div>
+                        <div>
+                            <div class="email-from">Simo & Team <span>&lt;hello@agency.com&gt;</span></div>
+                        </div>
+                    </div>
+                    <div class="email-subject">Welcome to the Agency! Next Steps Inside 🚀</div>
+                </div>
+                <div class="email-body">
+                    <p class="greeting">Hi [Client Name],</p>
+                    <p>Welcome aboard! We are thrilled to partner with you to scale <strong>[Client Company]</strong>.</p>
+                    <p>To get our team moving at full speed, we have a streamlined onboarding process. Please complete the <strong>Client Intake Portal</strong> linked below. It will take approximately <strong>10–15 minutes</strong> and will give us everything we need to start building your campaigns.</p>
+                    <a href="#" class="email-cta-btn">
+                        Open Client Intake Portal →
+                    </a>
+                    <p>Once completed, we will review your assets and schedule our official <strong>Kickoff Call within 48 hours</strong>.</p>
+                    <p>If you have any immediate questions, reply directly to this email. Let's get to work!</p>
+                    <div class="email-signature">
+                        Best,<br>
+                        <strong>Simo & The Agency Team</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================
+         STEP 2: CLIENT INTAKE
+    ========================= -->
+    <section class="step-section" id="step2">
+        <div class="section-inner">
+            <div class="step-header reveal">
+                <div class="step-icon" style="background: var(--gradient-blue); box-shadow: 0 10px 35px var(--blue-glow);">
+                    02
+                </div>
+                <div class="step-header-text">
+                    <div class="step-tag" style="color: var(--blue);">STEP 2 — THE CORE ENGINE</div>
+                    <h2>The Client<br>Intake Portal</h2>
+                    <p>One single form (Google Forms / Typeform) that collects <strong>everything</strong> — brand DNA, creative assets, and technical access. You never chase a password again.</p>
+                </div>
+            </div>
+
+            <div class="intake-grid">
+                <!-- Card 1: Brand DNA -->
+                <div class="intake-card reveal reveal-delay-1">
+                    <div class="intake-card-icon">🧬</div>
+                    <div class="card-subtitle">Section 1</div>
+                    <h3>The Brand DNA</h3>
+                    <div class="intake-item">
+                        <div class="intake-item-check">✓</div>
+                        <p><strong>Primary Campaign Goal</strong> — Leads, Sales, Brand Awareness, or Hiring</p>
+                    </div>
+                    <div class="intake-item">
+                        <div class="intake-item-check">✓</div>
+                        <p><strong>Target Audience</strong> — Age, location, income, pain points</p>
+                    </div>
+                    <div class="intake-item">
+                        <div class="intake-item-check">✓</div>
+                        <p><strong>Top 3 Competitors</strong> — Who are they watching?</p>
+                    </div>
+                    <div class="intake-item">
+                        <div class="intake-item-check">✓</div>
+                        <p><strong>Unique Selling Proposition</strong> — Why should people choose them?</p>
+                    </div>
+                </div>
+
+                <!-- Card 2: Assets -->
+                <div class="intake-card reveal reveal-delay-2">
+                    <div class="intake-card-icon">📦</div>
+                    <div class="card-subtitle">Section 2</div>
+                    <h3>The Asset Vault</h3>
+                    <div class="intake-item">
+                        <div class="intake-item-check">✓</div>
+                        <p><strong>Logo Files</strong> — PNG, Vector, AI uploads</p>
+                    </div>
+                    <div class="intake-item">
+                        <div class="intake-item-check">✓</div>
+                        <p><strong>Brand Guidelines</strong> — Colors, fonts, style rules</p>
+                    </div>
+                    <div class="intake-item">
+                        <div class="intake-item-check">✓</div>
+                        <p><strong>Photo & Video Library</strong> — Google Drive / Dropbox link</p>
+                    </div>
+                    <div class="intake-item">
+                        <div class="intake-item-check">✓</div>
+                        <p><strong>Existing Creatives</strong> — Past ads, content, templates</p>
+                    </div>
+                </div>
+
+                <!-- Card 3: Technical Access -->
+                <div class="intake-card reveal reveal-delay-3">
+                    <div class="intake-card-icon">🔑</div>
+                    <div class="card-subtitle">Section 3</div>
+                    <h3>Keys to the Castle</h3>
+                    <div class="intake-item">
+                        <div class="intake-item-check">✓</div>
+                        <p><strong>Meta Business Manager</strong> — Add Agency Partner ID</p>
+                    </div>
+                    <div class="intake-item">
+                        <div class="intake-item-check">✓</div>
+                        <p><strong>Google Ads / Analytics</strong> — Grant Admin access</p>
+                    </div>
+                    <div class="intake-item">
+                        <div class="intake-item-check">✓</div>
+                        <p><strong>Website / Shopify</strong> — Staff access granted</p>
+                    </div>
+                    <div class="intake-item">
+                        <div class="intake-item-check">✓</div>
+                        <p><strong>Social Logins</strong> — Via LastPass / 1Password or Editor access</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================
+         STEP 3: INTERNAL KICKOFF
+    ========================= -->
+    <section class="step-section" id="step3">
+        <div class="section-inner">
+            <div class="step-header reveal">
+                <div class="step-icon" style="background: var(--gradient-green); box-shadow: 0 10px 35px var(--green-glow);">
+                    03
+                </div>
+                <div class="step-header-text">
+                    <div class="step-tag" style="color: var(--green);">STEP 3 — YOUR TEAM</div>
+                    <h2>The Internal<br>Kickoff</h2>
+                    <p>Before you ever meet the client for the call, your team is prepped, the workspace is built, and everyone knows the mission.</p>
+                </div>
+            </div>
+
+            <div class="internal-grid">
+                <!-- Slack Channel -->
+                <div class="internal-card reveal reveal-delay-1">
+                    <div class="internal-card-header">
+                        <div class="internal-card-header-icon">💬</div>
+                        <h3>Slack / Discord Channel <span>COMMUNICATION HUB</span></h3>
+                    </div>
+                    <ul class="task-list">
+                        <li>
+                            <span class="task-num">1</span>
+                            Create a dedicated channel per client (e.g., <strong>#client-lapromesse-school</strong>)
+                        </li>
+                        <li>
+                            <span class="task-num">2</span>
+                            Pin the intake form summary and key contacts at the top
+                        </li>
+                        <li>
+                            <span class="task-num">3</span>
+                            Add the media buyer, copywriter, and editor
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Google Drive -->
+                <div class="internal-card reveal reveal-delay-2">
+                    <div class="internal-card-header">
+                        <div class="internal-card-header-icon">📁</div>
+                        <h3>Google Drive Vault <span>FOLDER STRUCTURE</span></h3>
+                    </div>
+                    <ul class="folder-tree">
+                        <li><span class="folder-icon">📂</span> /01_Admin_&_Contracts</li>
+                        <li><span class="folder-icon">📂</span> /02_Raw_Assets</li>
+                        <li><span class="folder-icon">📂</span> /03_Design_&_Video_Exports</li>
+                        <li><span class="folder-icon">📂</span> /04_Ad_Reports</li>
+                    </ul>
+                </div>
+
+                <!-- Team Briefing -->
+                <div class="internal-card reveal reveal-delay-3" style="grid-column: 1 / -1;">
+                    <div class="internal-card-header">
+                        <div class="internal-card-header-icon">🎯</div>
+                        <h3>The Team Briefing <span>LED BY SIMO</span></h3>
+                    </div>
+                    <ul class="task-list">
+                        <li>
+                            <span class="task-num" style="background: var(--green-glow); color: var(--green);">1</span>
+                            <strong>Simo</strong> reviews the entire Intake Form and extracts key objectives, audience details, and assets
+                        </li>
+                        <li>
+                            <span class="task-num" style="background: var(--green-glow); color: var(--green);">2</span>
+                            Brief the <strong>Media Buyer</strong> on budget, goals, and platform priorities (Meta, Google, TikTok)
+                        </li>
+                        <li>
+                            <span class="task-num" style="background: var(--green-glow); color: var(--green);">3</span>
+                            Brief the <strong>Copywriter</strong> on brand voice, USP, and target audience pain points
+                        </li>
+                        <li>
+                            <span class="task-num" style="background: var(--green-glow); color: var(--green);">4</span>
+                            Brief the <strong>Editor / Designer</strong> on brand guidelines, available raw footage, and creative direction
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================
+         STEP 4: KICKOFF CALL
+    ========================= -->
+    <section class="step-section" id="step4">
+        <div class="section-inner">
+            <div class="step-header reveal">
+                <div class="step-icon" style="background: var(--gradient-orange); box-shadow: 0 10px 35px var(--orange-glow);">
+                    04
+                </div>
+                <div class="step-header-text">
+                    <div class="step-tag" style="color: var(--orange);">STEP 4 — THE "BOSS" MEETING</div>
+                    <h2>The Kickoff Call</h2>
+                    <p>A focused <strong>30-minute</strong> Zoom or in-person meeting. The goal is <strong>NOT to ask questions</strong> — it's to present the timeline, confirm the goal, and set the rules of engagement.</p>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="kickoff-timeline reveal reveal-delay-1">
+                <div class="kickoff-item">
+                    <div class="kickoff-dot">🎯</div>
+                    <div class="kickoff-content">
+                        <h3>Confirm the Goal</h3>
+                        <p>Validate the primary objective pulled directly from the intake form. No ambiguity.</p>
+                        <div class="example-quote">
+                            <strong>"Based on your intake form, our #1 goal is 100 school enrollments by September. Is that correct?"</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="kickoff-item">
+                    <div class="kickoff-dot">📅</div>
+                    <div class="kickoff-content">
+                        <h3>The 30-Day Timeline</h3>
+                        <p>Present a clear, visual calendar. The client sees exactly what happens and when.</p>
+                        <div class="example-quote">
+                            <strong>"Week 1 is Tech Setup. Week 2 is Production. Week 3 is Ad Launch. Week 4 is Optimization."</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="kickoff-item">
+                    <div class="kickoff-dot">⚡</div>
+                    <div class="kickoff-content">
+                        <h3>Communication Rules</h3>
+                        <p>Set iron-clad boundaries now — or they will be violated later. This is non-negotiable.</p>
+                        <div class="example-quote">
+                            <strong>"All approvals happen via Slack/Email/Trello. We do not take strategic requests via voice notes on weekends."</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="kickoff-item">
+                    <div class="kickoff-dot">🚀</div>
+                    <div class="kickoff-content">
+                        <h3>Next Steps</h3>
+                        <p>End with a concrete deliverable and timeline. The client leaves knowing exactly what's coming.</p>
+                        <div class="example-quote">
+                            <strong>"We have everything we need. You will see the first video draft by next Thursday."</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 30-Day Calendar -->
+            <div class="calendar-wrapper reveal reveal-delay-2">
+                <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 24px; letter-spacing: -0.5px;">
+                    📊 The 30-Day Launch Calendar
+                </h3>
+                <div class="calendar-grid">
+                    <div class="calendar-week">
+                        <div class="calendar-week-label">Week 1</div>
+                        <h4>Tech Setup</h4>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>Platform access verified</div>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>Pixels & tracking installed</div>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>Ad accounts configured</div>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>Audiences researched</div>
+                    </div>
+                    <div class="calendar-week">
+                        <div class="calendar-week-label">Week 2</div>
+                        <h4>Production</h4>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>Ad copy written</div>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>Creatives designed</div>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>Video edits produced</div>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>Client review & approval</div>
+                    </div>
+                    <div class="calendar-week">
+                        <div class="calendar-week-label">Week 3</div>
+                        <h4>Ad Launch</h4>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>Campaigns go live</div>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>Daily monitoring begins</div>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>Initial data collected</div>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>Quick wins identified</div>
+                    </div>
+                    <div class="calendar-week">
+                        <div class="calendar-week-label">Week 4</div>
+                        <h4>Optimize</h4>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>Performance analysis</div>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>A/B tests launched</div>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>Budget reallocation</div>
+                        <div class="calendar-task"><span class="calendar-task-dot"></span>First report delivered</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Communication Rules -->
+            <div style="margin-top: 80px;">
+                <h3 class="reveal" style="font-size: 20px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px;">
+                    🛡️ Communication Boundaries
+                </h3>
+                <p class="reveal reveal-delay-1" style="font-size: 15px; color: var(--text-secondary); margin-bottom: 32px;">
+                    Set these rules during the kickoff call. Protect your team's time and sanity.
+                </p>
+                <div class="rules-grid">
+                    <div class="rule-card reveal reveal-delay-1">
+                        <div class="rule-icon">💬</div>
+                        <h4>Approvals via Slack / Email</h4>
+                        <p>All creative approvals and strategic decisions go through the official channel — never verbal, never text messages.</p>
+                    </div>
+                    <div class="rule-card reveal reveal-delay-2">
+                        <div class="rule-icon">🚫</div>
+                        <h4>No Weekend Voice Notes</h4>
+                        <p>Strategic requests are not accepted via WhatsApp voice messages on nights or weekends. Emergencies only.</p>
+                    </div>
+                    <div class="rule-card reveal reveal-delay-3">
+                        <div class="rule-icon">📋</div>
+                        <h4>Weekly Check-Ins</h4>
+                        <p>Structured weekly update reports. Clients know where things stand without needing to ask.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================
+         STEP 5: THE QUICK WIN
+    ========================= -->
+    <section class="step-section quick-win-section" id="step5">
+        <div class="section-inner">
+            <div class="step-header reveal">
+                <div class="step-icon" style="background: var(--gradient-pink); box-shadow: 0 10px 35px var(--pink-glow);">
+                    05
+                </div>
+                <div class="step-header-text">
+                    <div class="step-tag" style="color: var(--pink);">STEP 5 — THE SECRET WEAPON</div>
+                    <h2>The "Quick Win"</h2>
+                    <p>The <strong>Psychological Checkmate</strong> that separates elite agencies from everyone else. Deliver something small but undeniably professional within 48–72 hours of the Kickoff Call.</p>
+                </div>
+            </div>
+
+            <!-- Hero Card -->
+            <div class="quick-win-hero-card reveal reveal-delay-1">
+                <div class="quick-win-badge">
+                    <span class="quick-win-badge-icon">♟️</span>
+                    PSYCHOLOGICAL CHECKMATE
+                </div>
+                <h3>Kill buyer's remorse <span class="pink-text">before it starts.</span></h3>
+                <p>
+                    The client just paid you thousands of Dirhams. Right now, they're anxious. They're wondering if they made the right choice. The Quick Win is your answer — a high-quality deliverable that lands in their inbox before that doubt has time to grow. Once they see it, the trust is <strong>locked for the rest of the year.</strong>
+                </p>
+                <div class="quick-win-timer">
+                    <div class="quick-win-timer-icon">⏱️</div>
+                    <div class="quick-win-timer-text">
+                        <strong>48 – 72 Hours</strong>
+                        After the Kickoff Call — no later.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Example Deliverables -->
+            <div class="qw-examples-grid reveal reveal-delay-2">
+                <div class="qw-example-card">
+                    <div class="qw-example-icon">🎬</div>
+                    <h4>Animated Logo Reveal</h4>
+                    <p>Take their static logo and turn it into a sleek, cinematic 5-second animation they can use on every video, reel, and presentation. It takes your editor 30 minutes — but it feels like a $500 deliverable.</p>
+                    <div class="qw-example-tag">HIGH PERCEIVED VALUE</div>
+                </div>
+                <div class="qw-example-card">
+                    <div class="qw-example-icon">📊</div>
+                    <h4>Competitor Ad Audit PDF</h4>
+                    <p>A beautifully designed 5–8 page deep-dive analyzing their top 3 competitors' ads — what's working, what's not, and the gaps your agency will exploit. Pure strategic gold they've never seen before.</p>
+                    <div class="qw-example-tag">STRATEGIC AUTHORITY</div>
+                </div>
+            </div>
+
+            <!-- Psychology Breakdown -->
+            <div class="psychology-box reveal reveal-delay-3">
+                <div class="psychology-box-header">
+                    <div class="psychology-box-header-icon">🧠</div>
+                    <h4>The Psychology Behind It <span>WHY THIS WORKS</span></h4>
+                </div>
+                <div class="psychology-box-body">
+                    <div class="psychology-flow">
+                        <div class="psychology-step">
+                            <div class="psychology-step-num">1</div>
+                            <h5>Buyer's Remorse</h5>
+                            <p>Client signs the contract and immediately feels anxiety about spending money</p>
+                        </div>
+                        <div class="psychology-arrow">→</div>
+                        <div class="psychology-step">
+                            <div class="psychology-step-num">2</div>
+                            <h5>Quick Win Arrives</h5>
+                            <p>A polished, unexpected deliverable lands in their inbox within 48–72 hours</p>
+                        </div>
+                        <div class="psychology-arrow">→</div>
+                        <div class="psychology-step">
+                            <div class="psychology-step-num">3</div>
+                            <h5>Trust Locked In</h5>
+                            <p>Doubt is replaced with confidence — they know they made the right decision</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================
+         CTA
+    ========================= -->
+    <section class="cta-section" id="cta">
+        <div class="cta-content reveal">
+            <h2>Ready to <span style="background: var(--gradient-hero); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">systemize</span>?</h2>
+            <p>
+                Deploy this onboarding protocol with your next client. No chaos. No forgotten assets. Just premium, seamless execution from Day 1.
+            </p>
+            <a href="#" class="cta-btn">
+                Deploy the White Glove Protocol →
+            </a>
+        </div>
+    </section>
+
+    <!-- ========================
+         FOOTER
+    ========================= -->
+    <footer class="footer">
+        <p>Built by <strong>Simo</strong> — Client Onbording Protocol © 2026. Internal Use Only.</p>
+    </footer>
+
+    <!-- ========================
+         JAVASCRIPT
+    ========================= -->
+    <script>
+        // ---- Scroll-based nav styling ----
+        const nav = document.getElementById('nav');
+        window.addEventListener('scroll', () => {
+            nav.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // ---- Active nav link on scroll ----
+        const sections = document.querySelectorAll('section[id]');
+        const navLinksAll = document.querySelectorAll('.nav-links a:not(.nav-cta)');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const top = section.offsetTop - 120;
+                if (window.scrollY >= top) current = section.getAttribute('id');
+            });
+            navLinksAll.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+            });
+        });
+
+        // ---- Reveal on scroll (Intersection Observer) ----
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // ---- Close mobile nav on link click ----
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('navLinks').classList.remove('open');
+            });
+        });
+    </script>
+
+</body>
+</html>
